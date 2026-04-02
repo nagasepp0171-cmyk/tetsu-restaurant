@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鐡 TETSU — 本格和食</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0e0b08;
+    --paper: #f5f0e8;
+    --gold: #b8965a;
+    --gold-light: #d4af72;
+    --ash: #2a2420;
+    --charcoal: #1a1612;
+    --mist: #8c8070;
+    --cream: #ede8dc;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Noto Serif JP', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.25s ease, width 0.2s, height 0.2s;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 2rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(14,11,8,0.95), transparent);
+    backdrop-filter: blur(0px);
+    transition: background 0.4s, padding 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(14,11,8,0.97);
+    padding: 1.2rem 4rem;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(184,150,90,0.15);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    font-weight: 300;
+    font-style: italic;
+  }
+  .nav-logo span { font-style: normal; font-size: 0.9rem; display: block; letter-spacing: 0.5em; color: var(--mist); font-family: 'Noto Serif JP', serif; font-weight: 300; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--paper); text-decoration: none; font-size: 0.8rem;
+    letter-spacing: 0.2em; font-family: 'Noto Serif JP', serif; font-weight: 300;
+    position: relative; transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    height: 100vh; position: relative;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 0 8vw;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(184,150,90,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(184,150,90,0.04) 0%, transparent 60%);
+    z-index: 0;
+  }
+  .hero-lines {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(184,150,90,0.03) 0px, rgba(184,150,90,0.03) 1px, transparent 1px, transparent 80px);
+  }
+  .hero-kanji {
+    position: absolute; right: 6vw; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(8rem, 18vw, 22rem);
+    font-weight: 600;
+    color: rgba(184,150,90,0.07);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    user-select: none;
+    animation: float 8s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(-50%) translateX(0); }
+    50% { transform: translateY(-52%) translateX(-8px); }
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    font-size: 0.75rem; letter-spacing: 0.4em;
+    color: var(--gold); margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+    font-weight: 300;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 9vw, 10rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: 0.05em;
+    opacity: 0; animation: fadeUp 1s 0.5s forwards;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    font-size: 1.1rem; font-weight: 300;
+    color: var(--mist); line-height: 2;
+    max-width: 440px; letter-spacing: 0.08em;
+    opacity: 0; animation: fadeUp 1s 0.7s forwards;
+    margin-bottom: 3rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1rem;
+    color: var(--paper); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.25em;
+    border: 1px solid rgba(184,150,90,0.4);
+    padding: 1rem 2.5rem;
+    position: relative; overflow: hidden;
+    opacity: 0; animation: fadeUp 1s 0.9s forwards;
+    transition: color 0.3s;
+  }
+  .hero-cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+    z-index: -1;
+  }
+  .hero-cta:hover { color: var(--ink); }
+  .hero-cta:hover::before { transform: translateX(0); }
+  .scroll-indicator {
+    position: absolute; bottom: 3rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 1s 1.4s forwards;
+  }
+  .scroll-indicator span { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--mist); }
+  .scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex; align-items: center; gap: 2rem;
+    padding: 0 8vw; margin: 1rem 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: rgba(184,150,90,0.2); }
+  .divider-motif { color: var(--gold); font-size: 1rem; opacity: 0.6; }
+
+  /* CONCEPT */
+  .concept {
+    padding: 10rem 8vw;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+  }
+  .concept-text .section-label {
+    font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold);
+    margin-bottom: 2rem; font-weight: 300;
+  }
+  .concept-text h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 300; line-height: 1.2;
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.02em;
+  }
+  .concept-text p {
+    font-size: 0.95rem; line-height: 2.4;
+    color: var(--mist); font-weight: 300;
+    letter-spacing: 0.06em; margin-bottom: 1.5rem;
+  }
+  .concept-visual {
+    position: relative; aspect-ratio: 3/4;
+    background: var(--ash);
+    overflow: hidden;
+  }
+  .concept-visual::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(184,150,90,0.15) 0%, transparent 60%);
+    z-index: 1;
+  }
+  .concept-visual-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 8rem; color: rgba(184,150,90,0.15);
+    position: relative; z-index: 2;
+  }
+  .concept-visual::after {
+    content: ''; position: absolute;
+    top: 1.5rem; left: 1.5rem; right: -1.5rem; bottom: -1.5rem;
+    border: 1px solid rgba(184,150,90,0.2);
+    z-index: 0;
+  }
+  .concept-visual-border {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    border: 1px solid rgba(184,150,90,0.3);
+    z-index: 3; pointer-events: none;
+  }
+
+  /* MENU */
+  .menu-section {
+    padding: 10rem 8vw;
+    background: var(--charcoal);
+  }
+  .section-header { text-align: center; margin-bottom: 6rem; }
+  .section-header .section-label {
+    font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold);
+    margin-bottom: 1.5rem; font-weight: 300; display: block;
+  }
+  .section-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300; letter-spacing: 0.05em;
+    line-height: 1.1;
+  }
+  .menu-categories {
+    display: flex; justify-content: center; gap: 3rem;
+    margin-bottom: 4rem;
+  }
+  .menu-cat-btn {
+    background: none; border: none; cursor: none;
+    color: var(--mist); font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem; letter-spacing: 0.2em;
+    padding: 0.5rem 0; position: relative;
+    transition: color 0.3s;
+  }
+  .menu-cat-btn::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .menu-cat-btn.active, .menu-cat-btn:hover { color: var(--gold); }
+  .menu-cat-btn.active::after { width: 100%; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2px;
+  }
+  .menu-item {
+    background: rgba(255,255,255,0.02);
+    padding: 2.5rem;
+    border: 1px solid rgba(184,150,90,0.08);
+    transition: background 0.3s, border-color 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .menu-item::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+  .menu-item:hover { background: rgba(184,150,90,0.04); border-color: rgba(184,150,90,0.2); }
+  .menu-item:hover::before { height: 100%; }
+  .menu-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+  .menu-item-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.1rem; font-weight: 400; letter-spacing: 0.1em;
+  }
+  .menu-item-price {
+    color: var(--gold); font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  .menu-item-sub {
+    font-size: 0.75rem; color: var(--mist);
+    letter-spacing: 0.1em; margin-bottom: 1rem;
+    font-style: italic; font-family: 'Cormorant Garamond', serif;
+  }
+  .menu-item-desc {
+    font-size: 0.8rem; color: rgba(140,128,112,0.8);
+    line-height: 2; letter-spacing: 0.05em; font-weight: 300;
+  }
+
+  /* RESERVATION */
+  .reservation {
+    padding: 10rem 8vw;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8rem; align-items: start;
+  }
+  .reservation-info .section-label {
+    font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold);
+    margin-bottom: 2rem; font-weight: 300;
+  }
+  .reservation-info h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 300; margin-bottom: 2rem; line-height: 1.2;
+  }
+  .reservation-info p { font-size: 0.9rem; color: var(--mist); line-height: 2.4; margin-bottom: 3rem; letter-spacing: 0.05em; }
+  .info-grid { display: grid; gap: 1.5rem; margin-bottom: 3rem; }
+  .info-item { display: flex; gap: 1.5rem; align-items: flex-start; }
+  .info-icon { color: var(--gold); font-size: 1rem; margin-top: 0.1rem; min-width: 20px; }
+  .info-label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 0.3rem; }
+  .info-value { font-size: 0.9rem; color: var(--paper); letter-spacing: 0.05em; line-height: 1.8; font-weight: 300; }
+
+  .reservation-form { display: grid; gap: 1.5rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-group label { font-size: 0.7rem; letter-spacing: 0.25em; color: var(--gold); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(184,150,90,0.2);
+    color: var(--paper); padding: 1rem 1.2rem;
+    font-family: 'Noto Serif JP', serif; font-size: 0.85rem;
+    letter-spacing: 0.05em; outline: none;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold); background: rgba(184,150,90,0.05);
+  }
+  .form-group select option { background: var(--charcoal); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .form-submit {
+    background: none; border: 1px solid var(--gold);
+    color: var(--gold); padding: 1.2rem 3rem;
+    font-family: 'Noto Serif JP', serif; font-size: 0.85rem;
+    letter-spacing: 0.3em; cursor: none;
+    position: relative; overflow: hidden;
+    transition: color 0.3s;
+  }
+  .form-submit::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+    z-index: -1;
+  }
+  .form-submit:hover { color: var(--ink); }
+  .form-submit:hover::before { transform: translateX(0); }
+
+  /* FOOTER */
+  footer {
+    background: var(--charcoal);
+    border-top: 1px solid rgba(184,150,90,0.1);
+    padding: 5rem 8vw 3rem;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem; margin-bottom: 4rem;
+  }
+  .footer-brand .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; color: var(--gold);
+    font-weight: 300; font-style: italic;
+    margin-bottom: 1rem; display: block;
+  }
+  .footer-brand p { font-size: 0.8rem; color: var(--mist); line-height: 2; letter-spacing: 0.05em; }
+  .footer-col h4 { font-size: 0.7rem; letter-spacing: 0.35em; color: var(--gold); margin-bottom: 1.5rem; font-weight: 300; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+  .footer-col ul li a {
+    font-size: 0.85rem; color: var(--mist); text-decoration: none;
+    letter-spacing: 0.1em; transition: color 0.3s; font-weight: 300;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2rem; border-top: 1px solid rgba(184,150,90,0.1);
+  }
+  .footer-bottom p { font-size: 0.75rem; color: var(--mist); letter-spacing: 0.1em; }
+  .footer-social { display: flex; gap: 1.5rem; }
+  .footer-social a { color: var(--mist); text-decoration: none; font-size: 0.75rem; letter-spacing: 0.2em; transition: color 0.3s; }
+  .footer-social a:hover { color: var(--gold); }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    鐡
+    <span>TETSU JAPANESE CUISINE</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#concept">コンセプト</a></li>
+    <li><a href="#menu">メニュー</a></li>
+    <li><a href="#reservation">ご予約</a></li>
+    <li><a href="#access">アクセス</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-kanji">鐡</div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">SINCE 2018 ・ TOKYO GINZA</p>
+    <h1 class="hero-title">
+      本物の<br><em>和の味</em>
+    </h1>
+    <p class="hero-subtitle">
+      四季の恵みを丁寧に纏め、<br>
+      一椀一皿に魂を込める。<br>
+      日本の美意識が宿る空間で。
+    </p>
+    <a href="#reservation" class="hero-cta">ご予約はこちら →</a>
+  </div>
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-motif">✦</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- CONCEPT -->
+<section class="concept" id="concept">
+  <div class="concept-text">
+    <p class="section-label reveal">— THE CONCEPT</p>
+    <h2 class="reveal reveal-delay-1">
+      素材と対話し、<br>
+      自然の力を<br>
+      皿に宿す
+    </h2>
+    <p class="reveal reveal-delay-2">
+      「鐡」は、鉄のように揺るぎない職人の精神と、
+      繊細に磨き上げた技術によって生まれた料亭です。
+      毎朝、市場で選び抜かれた旬の食材だけを使い、
+      余計なものを加えず、素材本来の旨みを引き出します。
+    </p>
+    <p class="reveal reveal-delay-3">
+      空間もまた料理の一部。
+      静謐な和の佇まいの中で、
+      五感すべてで日本料理の真髄をお愉しみください。
+    </p>
+  </div>
+  <div class="concept-visual reveal reveal-delay-2">
+    <div class="concept-visual-inner">料</div>
+    <div class="concept-visual-border"></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-header">
+    <span class="section-label reveal">— SEASONAL MENU</span>
+    <h2 class="reveal reveal-delay-1">春のお献立</h2>
+  </div>
+
+  <div class="menu-categories reveal">
+    <button class="menu-cat-btn active" onclick="filterMenu('all', this)">すべて</button>
+    <button class="menu-cat-btn" onclick="filterMenu('appetizer', this)">前菜</button>
+    <button class="menu-cat-btn" onclick="filterMenu('main', this)">メイン</button>
+    <button class="menu-cat-btn" onclick="filterMenu('course', this)">コース</button>
+    <button class="menu-cat-btn" onclick="filterMenu('dessert', this)">デザート</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <!-- Appetizers -->
+    <div class="menu-item reveal" data-cat="appetizer">
+      <div class="menu-item-header">
+        <div class="menu-item-name">春野菜の白和え</div>
+        <div class="menu-item-price">¥1,800</div>
+      </div>
+      <div class="menu-item-sub">Spring Vegetable Shiraae</div>
+      <div class="menu-item-desc">旬の春野菜を豆腐ベースの白和えに。山菜の苦みと豆腐の甘みが調和します。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1" data-cat="appetizer">
+      <div class="menu-item-header">
+        <div class="menu-item-name">桜海老と筍のお刺身</div>
+        <div class="menu-item-price">¥2,400</div>
+      </div>
+      <div class="menu-item-sub">Sakura Shrimp & Bamboo Sashimi</div>
+      <div class="menu-item-desc">駿河湾の桜海老と京都産の朝掘り筍。春の香りを豊かに感じる一皿。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-2" data-cat="appetizer">
+      <div class="menu-item-header">
+        <div class="menu-item-name">蛤の潮仕立て</div>
+        <div class="menu-item-price">¥2,200</div>
+      </div>
+      <div class="menu-item-sub">Hamaguri Clam Clear Soup</div>
+      <div class="menu-item-desc">三重県産の蛤を使った澄まし汁。貝の旨みが静かに広がる上品なお椀。</div>
+    </div>
+    <!-- Mains -->
+    <div class="menu-item reveal" data-cat="main">
+      <div class="menu-item-header">
+        <div class="menu-item-name">桜鯛の塩焼き</div>
+        <div class="menu-item-price">¥4,200</div>
+      </div>
+      <div class="menu-item-sub">Salt-Grilled Sakura Sea Bream</div>
+      <div class="menu-item-desc">春の旬魚・桜鯛を炭火でじっくり焼き上げました。皮目の香ばしさが際立ちます。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1" data-cat="main">
+      <div class="menu-item-header">
+        <div class="menu-item-name">黒毛和牛の陶板焼き</div>
+        <div class="menu-item-price">¥6,800</div>
+      </div>
+      <div class="menu-item-sub">Kuroge Wagyu on Earthen Plate</div>
+      <div class="menu-item-desc">厳選した黒毛和牛A5ランクを陶板でご提供。山葵と旨塩でどうぞ。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-2" data-cat="main">
+      <div class="menu-item-header">
+        <div class="menu-item-name">筍ご飯</div>
+        <div class="menu-item-price">¥1,600</div>
+      </div>
+      <div class="menu-item-sub">Bamboo Shoot Rice</div>
+      <div class="menu-item-desc">春の主役、筍をふんだんに使った炊き込みご飯。土鍋で炊き上げます。</div>
+    </div>
+    <!-- Courses -->
+    <div class="menu-item reveal" data-cat="course">
+      <div class="menu-item-header">
+        <div class="menu-item-name">春の松花堂コース</div>
+        <div class="menu-item-price">¥12,000</div>
+      </div>
+      <div class="menu-item-sub">Spring Shokado Bento Course</div>
+      <div class="menu-item-desc">前菜・椀物・刺身・焼物・ご飯・デザートの全6品。旬の味覚を存分に。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1" data-cat="course">
+      <div class="menu-item-header">
+        <div class="menu-item-name">特別懐石コース</div>
+        <div class="menu-item-price">¥22,000</div>
+      </div>
+      <div class="menu-item-sub">Special Kaiseki Course</div>
+      <div class="menu-item-desc">料理長厳選の食材による全10品のフルコース。料亭の真髄をご堪能ください。</div>
+    </div>
+    <!-- Dessert -->
+    <div class="menu-item reveal" data-cat="dessert">
+      <div class="menu-item-header">
+        <div class="menu-item-name">桜のブランマンジェ</div>
+        <div class="menu-item-price">¥1,400</div>
+      </div>
+      <div class="menu-item-sub">Cherry Blossom Blancmange</div>
+      <div class="menu-item-desc">塩漬けの桜の花びらを添えた、淡い桜色のブランマンジェ。春の余韻を。</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1" data-cat="dessert">
+      <div class="menu-item-header">
+        <div class="menu-item-name">抹茶と餡のパルフェ</div>
+        <div class="menu-item-price">¥1,600</div>
+      </div>
+      <div class="menu-item-sub">Matcha & Anko Parfait</div>
+      <div class="menu-item-desc">宇治抹茶のジェラートと粒餡、道明寺のパルフェ。和洋の融合デザート。</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section class="reservation" id="reservation">
+  <div class="reservation-info">
+    <p class="section-label reveal">— RESERVATION</p>
+    <h2 class="reveal reveal-delay-1">ご予約・<br>お問い合わせ</h2>
+    <p class="reveal reveal-delay-2">
+      ディナーは完全予約制にて承っております。
+      特別なシーンのお席や、アレルギー対応なども
+      お気軽にご相談ください。
+    </p>
+    <div class="info-grid reveal reveal-delay-2">
+      <div class="info-item">
+        <div class="info-icon">◎</div>
+        <div>
+          <div class="info-label">HOURS</div>
+          <div class="info-value">ランチ　12:00 〜 14:30<br>ディナー　18:00 〜 22:00</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">◎</div>
+        <div>
+          <div class="info-label">CLOSED</div>
+          <div class="info-value">毎週月曜日・第1火曜日</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">◎</div>
+        <div>
+          <div class="info-label">ADDRESS</div>
+          <div class="info-value">東京都中央区銀座 5-8-12<br>鐡ビル 3F</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">◎</div>
+        <div>
+          <div class="info-label">PHONE</div>
+          <div class="info-value">03-1234-5678</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form class="reservation-form reveal reveal-delay-1" onsubmit="handleSubmit(event)">
+    <div class="form-row">
+      <div class="form-group">
+        <label>お名前</label>
+        <input type="text" placeholder="山田 太郎">
+      </div>
+      <div class="form-group">
+        <label>電話番号</label>
+        <input type="tel" placeholder="090-0000-0000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ご来店日</label>
+        <input type="date">
+      </div>
+      <div class="form-group">
+        <label>時間帯</label>
+        <select>
+          <option value="">選択してください</option>
+          <option>ランチ（12:00〜）</option>
+          <option>ランチ（13:00〜）</option>
+          <option>ディナー（18:00〜）</option>
+          <option>ディナー（19:00〜）</option>
+          <option>ディナー（20:00〜）</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>人数</label>
+      <select>
+        <option>1名</option>
+        <option>2名</option>
+        <option>3名</option>
+        <option>4名</option>
+        <option>5名以上（要相談）</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>ご要望・アレルギー等</label>
+      <textarea rows="4" placeholder="記念日のご利用、アレルギーなどがございましたらお書きください。"></textarea>
+    </div>
+    <button class="form-submit" type="submit">予約リクエストを送る</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer id="access">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="logo">鐡</span>
+      <p>本物の日本料理と季節の美しさを、<br>心を込めてお届けします。<br>あなたの大切な時間を彩る場所として。</p>
+    </div>
+    <div class="footer-col">
+      <h4>NAVIGATE</h4>
+      <ul>
+        <li><a href="#concept">コンセプト</a></li>
+        <li><a href="#menu">メニュー</a></li>
+        <li><a href="#reservation">ご予約</a></li>
+        <li><a href="#access">アクセス</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>CONNECT</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">食べログ</a></li>
+        <li><a href="#">ぐるなび</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 鐡 TETSU. All rights reserved.</p>
+    <div class="footer-social">
+      <a href="#">プライバシーポリシー</a>
+      <a href="#">特定商取引法</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+  });
+  function animateRing() {
+    ringX += (mouseX - ringX - 16) * 0.12;
+    ringY += (mouseY - ringY - 16) * 0.12;
+    ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Menu filter
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.menu-cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => {
+      const show = cat === 'all' || item.dataset.cat === cat;
+      item.style.display = show ? 'block' : 'none';
+    });
+  }
+
+  // Form
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = '送信しました ✓';
+    btn.style.color = 'var(--gold)';
+    btn.style.borderColor = 'var(--gold)';
+    setTimeout(() => { btn.textContent = '予約リクエストを送る'; }, 3000);
+  }
+</script>
+</body>
+</html>
